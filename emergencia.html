@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJUDA URGENTE — Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+    <script src="lgpd.js"></script>
+</head>
+<body style="background: #fff5f5;">
+    <div class="bg-mesh" style="background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.05) 0%, transparent 50%);"></div>
+
+    <div class="section" style="max-width: 800px; margin: 0 auto; text-align: center;">
+        <div class="animate" style="margin-bottom: 3rem;">
+            <div style="font-size: 5rem; margin-bottom: 1rem;">🆘</div>
+            <h1 style="color: #c53030; font-size: 3rem;">Você não está sozinho.</h1>
+            <p style="color: #742a2a; font-size: 1.2rem;">Se você está passando por um momento de crise ou precisa de ajuda agora, utilize um dos canais abaixo.</p>
+        </div>
+
+        <div class="grid">
+            <!-- CVV -->
+            <div class="card" style="border: 2px solid #feb2b2; text-align: left;">
+                <h3 style="color: #c53030;">Ligue 188 (CVV)</h3>
+                <p>Centro de Valorização da Vida. Atendimento gratuito, sigiloso e 24h por dia.</p>
+                <a href="tel:188" class="btn btn-primary" style="background: #c53030; width: 100%; margin-top: 1rem;">Ligar Agora</a>
+            </div>
+
+            <!-- Emergência Escolar -->
+            <div class="card" style="border: 2px solid #feb2b2; text-align: left;">
+                <h3 style="color: #c53030;">Coordenação Escolar</h3>
+                <p>Fale diretamente com a equipe de apoio da escola para ajuda imediata no campus.</p>
+                <button onclick="chamarCoordenacao()" class="btn btn-outline" style="border-color: #c53030; color: #c53030; width: 100%; margin-top: 1rem; background: transparent; cursor: pointer;">Chamar Coordenação</button>
+            </div>
+        </div>
+
+        <div class="card animate" style="margin-top: 3rem; background: white;">
+            <h3>Dicas Rápidas de Respiração</h3>
+            <p style="margin-bottom: 1.5rem;">Tente a técnica 4-4-4: Inspire por 4 segundos, segure por 4 e expire por 4.</p>
+            <div style="width: 100px; height: 100px; border: 5px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; margin: 0 auto; animation: spin 4s linear infinite;"></div>
+        </div>
+
+        <div style="margin-top: 4rem;">
+            <a href="dashboard-aluno.html" class="nav-link">← Voltar para o Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        function chamarCoordenacao() {
+            alert('A coordenação e a equipe de psicologia escolar foram notificadas e estarão em contato o mais breve possível.');
+            window.location.href = 'dashboard-aluno.html';
+        }
+    </script>
+
+    <style>
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+    <a href="index.html" class="floating-home" title="Voltar ao Início">🏠</a>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Aluno — Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+    <script src="lgpd.js"></script>
+    <script>
+        const currentSession = AncoraApp.requireAuth(['Aluno', 'Admin']);
+    </script>
+</head>
+<body style="background: #f1f5f9;">
+    <!-- SIDEBAR / NAV -->
+    <nav class="navbar" style="position: sticky; border-bottom: 1px solid var(--border);">
+        <div class="logo">Âncora</div>
+        <div style="display: flex; gap: 1.5rem; align-items: center;">
+            <a href="notificacoes.html" style="text-decoration: none; font-size: 1.2rem;">🔔</a>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div id="user-avatar" style="width: 40px; height: 40px; background: var(--primary); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">U</div>
+                <span id="user-name-nav" style="font-weight: 600; color: var(--text-main);">Usuário</span>
+            </div>
+            <button onclick="AncoraApp.logout()" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Sair</button>
+        </div>
+    </nav>
+
+    <main class="section" style="padding-top: 40px;">
+        <div class="animate" style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <h1>Olá, <span id="user-name-welcome">Usuário</span>! 👋</h1>
+                <p style="color: var(--text-muted);">Aqui está o resumo da sua jornada emocional.</p>
+            </div>
+            <div class="card" style="padding: 1rem 1.5rem; margin-bottom: 0; min-width: 300px;">
+                <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem; font-weight: 600;">Como você está se sentindo agora?</span>
+                <div class="mood-container">
+                    <button class="mood-btn" onclick="setMood('😊', this)" title="Feliz">😊</button>
+                    <button class="mood-btn" onclick="setMood('😐', this)" title="Neutro">😐</button>
+                    <button class="mood-btn" onclick="setMood('😔', this)" title="Triste">😔</button>
+                    <button class="mood-btn" onclick="setMood('😠', this)" title="Irritado">😠</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD CARDS -->
+        <div id="student-stats" class="grid" style="margin-bottom: 3rem;">
+            <!-- Estado Vazio: Sem Consulta -->
+            <div class="card" style="border-left: 6px solid var(--border); background: white; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 200px;">
+                <span style="font-size: 2rem; margin-bottom: 0.5rem;">🗓️</span>
+                <h3 style="font-size: 1.1rem; color: var(--text-muted);">Nenhuma consulta agendada</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">Seus horários aparecerão aqui após o agendamento.</p>
+            </div>
+
+            <!-- Psicólogo (Padrão) -->
+            <div class="card" style="border-left: 6px solid var(--accent); opacity: 0.6;">
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Psicólogo Designado</span>
+                <p style="margin-top: 1rem;">Aguardando seu primeiro contato para designação.</p>
+            </div>
+
+            <!-- Estatísticas Zeradas -->
+            <div class="card" style="border-left: 6px solid var(--secondary);">
+                <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Atendimentos Realizados</span>
+                <div style="font-size: 3rem; font-weight: 800; margin: 0.5rem 0; color: #cbd5e1;">00</div>
+                <p>Nenhuma sessão realizada ainda.</p>
+            </div>
+        </div>
+
+        <!-- AÇÕES RÁPIDAS -->
+        <div class="animate">
+            <h2 style="margin-bottom: 1.5rem;">O que deseja fazer?</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                <a href="agendamento.html" class="btn btn-primary" style="height: 120px; flex-direction: column; gap: 10px;">
+                    <span style="font-size: 1.5rem;">📅</span>
+                    Novo Agendamento
+                </a>
+                <a href="#" onclick="reagendarConsulta()" class="btn btn-outline" style="height: 120px; flex-direction: column; gap: 10px; background: white;">
+                    <span style="font-size: 1.5rem;">🔄</span>
+                    Reagendar
+                </a>
+                <a href="#" onclick="cancelarConsulta()" class="btn btn-outline" style="height: 120px; flex-direction: column; gap: 10px; background: white; color: #ef4444; border-color: #fecaca;">
+                    <span style="font-size: 1.5rem;">❌</span>
+                    Cancelar Consulta
+                </a>
+
+                <a href="recursos.html" class="btn btn-outline" style="height: 120px; flex-direction: column; gap: 10px; background: white;">
+                    <span style="font-size: 1.5rem;">🧘</span>
+                    Recursos de Apoio
+                </a>
+                <button onclick="abrirCentralPrivacidade()" class="btn btn-outline" style="height: 120px; flex-direction: column; gap: 10px; background: white; color: var(--text-muted); border: 1px dashed var(--border); width: 100%;">
+                    <span style="font-size: 1.5rem;">🔒</span>
+                    Meus Dados (LGPD)
+                </button>
+            </div>
+        </div>
+
+        <!-- AVISOS ESCOLARES -->
+        <div class="card animate" style="margin-top: 3rem; background: #fff5f5; border-color: #feb2b2;">
+            <div style="display: flex; gap: 15px;">
+                <span style="font-size: 1.5rem;">🚨</span>
+                <div>
+                    <h3 style="font-size: 1.1rem; color: #c53030;">Aviso Urgente</h3>
+                    <p style="color: var(--text-main);">Se precisar de ajuda agora, clique no botão de emergência abaixo ou no painel de recursos.</p>
+                    <a href="emergencia.html" class="btn btn-primary" style="background: #c53030; padding: 0.5rem 1rem; margin-top: 10px; font-size: 0.8rem;">Preciso de ajuda agora</a>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- MODAL DA CENTRAL DE PRIVACIDADE (LGPD) -->
+    <div id="privacy-modal" style="display: none; justify-content: center; align-items: center; background: rgba(0,0,0,0.6); position: fixed; inset: 0; z-index: 10000; padding: 20px;">
+        <div class="card animate" style="max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; background: white; border-radius: 20px; padding: 2rem; border: 1px solid var(--border); margin: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 10px; color: var(--text-main);">🛡️ Central de Privacidade (LGPD)</h2>
+                <button onclick="fecharCentralPrivacidade()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">✕</button>
+            </div>
+            
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5;">
+                Sob a Lei Geral de Proteção de Dados (LGPD), você tem total controle sobre suas informações. Veja abaixo os dados registrados em sua conta.
+            </p>
+
+            <h3 style="font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--text-main);">1. Seus Dados Cadastrais</h3>
+            <div style="background: #f8fafc; padding: 1rem; border-radius: 12px; font-size: 0.85rem; margin-bottom: 1.5rem; border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left;" id="privacy-data-grid">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <h3 style="font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--text-main);">2. Registro de Consentimento</h3>
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1rem; border-radius: 12px; font-size: 0.85rem; margin-bottom: 1.5rem; color: #166534; text-align: left;" id="privacy-consent-box">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <h3 style="font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--text-main);">3. Seus Direitos Garantidos</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem;">
+                <button onclick="exportarDadosAluno()" class="btn btn-outline" style="width: 100%; justify-content: center; gap: 10px; background: white; font-size: 0.85rem; padding: 0.8rem;">
+                    📥 Exportar Meus Dados (Download JSON)
+                </button>
+                <button onclick="excluirMeusDadosLGPD()" class="btn btn-outline" style="width: 100%; justify-content: center; gap: 10px; background: #fff5f5; color: #c53030; border-color: #feb2b2; font-size: 0.85rem; padding: 0.8rem;">
+                    ⚠️ Excluir Meus Dados (Direito ao Esquecimento)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function cancelarConsulta() {
+            const session = AncoraApp.currentSession();
+            const userName = session ? session.name : '';
+            const appointments = await AncoraApp.activeAppointments();
+            const myAppointments = appointments.filter(apt => AncoraApp.normalize(apt.studentName) === AncoraApp.normalize(userName));
+            
+            if (myAppointments.length === 0) {
+                alert("Você não possui nenhuma consulta ativa para cancelar.");
+                return;
+            }
+            
+            if (confirm("Você tem certeza que deseja cancelar sua próxima consulta?")) {
+                const latestApt = myAppointments[myAppointments.length - 1];
+                await AncoraApp.cancelAppointment(latestApt.id);
+                alert("Sua consulta foi cancelada com sucesso.");
+                window.location.reload();
+            }
+        }
+
+        async function reagendarConsulta() {
+            const session = AncoraApp.currentSession();
+            const userName = session ? session.name : '';
+            const appointments = await AncoraApp.activeAppointments();
+            const myAppointments = appointments.filter(apt => AncoraApp.normalize(apt.studentName) === AncoraApp.normalize(userName));
+            
+            if (myAppointments.length === 0) {
+                alert("Você não possui nenhuma consulta ativa para reagendar. Redirecionando para novo agendamento.");
+            }
+            window.location.href = 'agendamento.html';
+        }
+
+        async function setMood(emoji, btn) {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            try {
+                await AncoraApp.saveStudentMood(emoji);
+                alert('Humor registrado! Isso ajudará sua psicóloga no próximo atendimento. ✨');
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        // --- CENTRAL DE PRIVACIDADE LGPD ---
+        async function abrirCentralPrivacidade() {
+            const modal = document.getElementById('privacy-modal');
+            const dataGrid = document.getElementById('privacy-data-grid');
+            const consentBox = document.getElementById('privacy-consent-box');
+            
+            const session = AncoraApp.currentSession();
+            if (!session) return;
+
+            modal.style.display = 'flex';
+            dataGrid.innerHTML = 'Carregando dados...';
+            
+            try {
+                const users = await AncoraApp.getUsers();
+                const me = users.find(u => u.id === session.id) || {};
+                const consentInfo = await AncoraApp.getConsentInfo();
+
+                // Exibir dados cadastrais de forma segura contra XSS
+                dataGrid.innerHTML = `
+                    <div><strong>Nome:</strong><br>${AncoraApp.escapeHTML(me.name || session.name)}</div>
+                    <div><strong>E-mail:</strong><br>${AncoraApp.escapeHTML(me.email || session.email)}</div>
+                    <div><strong>Série/Turma:</strong><br>${AncoraApp.escapeHTML(me.grade || '---')}</div>
+                    <div><strong>Idade:</strong><br>${me.age ? me.age + ' anos' : '---'}</div>
+                    <div><strong>Escola:</strong><br>${AncoraApp.escapeHTML(me.school || '---')}</div>
+                    <div><strong>Responsável:</strong><br>${AncoraApp.escapeHTML(me.guardian || '---')} (${AncoraApp.escapeHTML(me.relation || '---')})</div>
+                `;
+
+                if (consentInfo) {
+                    consentBox.innerHTML = `
+                        <strong>✓ Autorização de Tratamento Ativa</strong><br>
+                        Dados de Saúde e Psicológicos Escolares autorizados em:<br>
+                        <strong>${new Date(consentInfo.timestamp).toLocaleString('pt-BR')}</strong><br>
+                        <span style="font-size: 0.75rem; opacity: 0.85;">Finalidade: ${AncoraApp.escapeHTML(consentInfo.purpose)}</span>
+                    `;
+                    consentBox.style.background = '#f0fdf4';
+                    consentBox.style.borderColor = '#bbf7d0';
+                    consentBox.style.color = '#166534';
+                } else {
+                    consentBox.innerHTML = `
+                        <strong>Aviso:</strong> Nenhum consentimento registrado nesta sessão. Ele será solicitado e gravado em seu próximo agendamento clínico.
+                    `;
+                    consentBox.style.background = '#fffbeb';
+                    consentBox.style.borderColor = '#fde68a';
+                    consentBox.style.color = '#92400e';
+                }
+            } catch (error) {
+                dataGrid.innerHTML = 'Erro ao carregar os dados cadastrais.';
+            }
+        }
+
+        function fecharCentralPrivacidade() {
+            document.getElementById('privacy-modal').style.display = 'none';
+        }
+
+        async function exportarDadosAluno() {
+            const session = AncoraApp.currentSession();
+            if (!session) return;
+            
+            try {
+                const users = await AncoraApp.getUsers();
+                const me = users.find(u => u.id === session.id) || {};
+                
+                const appointments = await AncoraApp.getAppointments();
+                const myApts = appointments.filter(apt => AncoraApp.normalize(apt.studentName) === AncoraApp.normalize(session.name));
+                
+                const moodHistory = await AncoraApp.getStudentMoodHistory();
+                const consent = await AncoraApp.getConsentInfo();
+
+                // Objeto exportado apenas com dados do próprio aluno (Minimização e Segurança)
+                const exportData = {
+                    perfil: {
+                        nome: me.name,
+                        email: me.email,
+                        idade: me.age,
+                        serie: me.grade,
+                        escola: me.school,
+                        responsavel: me.guardian,
+                        parentesco: me.relation,
+                        criadoEm: me.createdAt
+                    },
+                    consentimentos: consent ? [consent] : [],
+                    consultas: myApts.map(a => ({
+                        data: a.data,
+                        hora: a.hora,
+                        modalidade: a.modalidade,
+                        psicologo: a.psicologo,
+                        protocolo: a.protocolo,
+                        status: a.status
+                    })),
+                    historicoHumor: moodHistory
+                };
+
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `ancora-dados-aluno-${session.id}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                
+                AncoraApp.logEvent('EXPORTACAO_DADOS_LGPD', session.email, 'Sucesso');
+            } catch (e) {
+                alert('Erro ao exportar dados: ' + e.message);
+            }
+        }
+
+        async function excluirMeusDadosLGPD() {
+            if (confirm("ATENÇÃO (Direito de Exclusão LGPD):\nVocê tem certeza absoluta que deseja excluir permanentemente sua conta e todos os seus registros de consultas, sentimentos e consentimentos?\nEsta ação é irreversível!")) {
+                try {
+                    await AncoraApp.deleteMyLocalData();
+                    alert("Seus dados foram inteiramente removidos do sistema Âncora.");
+                } catch (e) {
+                    alert('Erro ao excluir dados: ' + e.message);
+                }
+            }
+        }
+
+        window.onload = async () => {
+            const session = AncoraApp.currentSession();
+            const userName = session ? session.name : 'Usuário';
+            
+            // XSS Prevention: textContent
+            document.getElementById('user-name-nav').textContent = userName;
+            document.getElementById('user-name-welcome').textContent = userName;
+            document.getElementById('user-avatar').textContent = userName.charAt(0).toUpperCase();
+
+            try {
+                const appointments = await AncoraApp.activeAppointments();
+                const myAppointments = appointments.filter(apt => AncoraApp.normalize(apt.studentName) === AncoraApp.normalize(userName));
+                
+                if (myAppointments.length > 0) {
+                    const data = myAppointments[myAppointments.length - 1]; // mais recente
+                    const stats = document.getElementById('student-stats');
+                    stats.innerHTML = `
+                        <div class="card animate" style="border-left: 6px solid var(--primary);">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Próxima Consulta</span>
+                            <h2 style="margin: 1rem 0; color: var(--primary);">${AncoraApp.escapeHTML(data.data)} às ${AncoraApp.escapeHTML(data.hora)}</h2>
+                            <p>Modalidade: <strong>${AncoraApp.escapeHTML(data.modalidade)}</strong></p>
+                            <p>Protocolo: <strong>${AncoraApp.escapeHTML(data.protocolo)}</strong></p>
+                        </div>
+                        <div class="card animate" style="border-left: 6px solid var(--accent); animation-delay: 0.1s;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Psicólogo Responsável</span>
+                            <div style="display: flex; align-items: center; gap: 15px; margin: 1rem 0;">
+                                <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem;">
+                                    ${AncoraApp.escapeHTML(data.psicologo.charAt(5) || 'P')}
+                                </div>
+                                <div>
+                                    <h3 style="font-size: 1.1rem; margin: 0;">${AncoraApp.escapeHTML(data.psicologo)}</h3>
+                                    <span style="font-size: 0.85rem; color: var(--text-muted);">Psicologia Escolar</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card animate" style="border-left: 6px solid var(--secondary); animation-delay: 0.2s;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Atendimentos Realizados</span>
+                            <div style="font-size: 3rem; font-weight: 800; margin: 0.5rem 0; color: var(--secondary);">01</div>
+                            <p>Sua jornada começou!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro ao ler agendamentos:', error);
+            }
+        };
+    </script>
+    <a href="index.html" class="floating-home" title="Voltar ao Início">🏠</a>
+</body>
+</html>

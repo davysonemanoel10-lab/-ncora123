@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificacoes - Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+    <script src="lgpd.js"></script>
+    <script>
+        const currentSession = AncoraApp.requireAuth(['Aluno', 'Psicólogo', 'Admin']);
+    </script>
+</head>
+<body style="background: #f8fafc;">
+    <nav class="navbar" style="position: sticky; border-bottom: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a id="back-link" href="dashboard-aluno.html" style="text-decoration: none; font-size: 1.2rem;">←</a>
+            <div class="logo">Âncora</div>
+        </div>
+        <span style="font-weight: 600; color: var(--text-muted);">Notificacoes</span>
+    </nav>
+
+    <main class="section" style="max-width: 900px; margin: 0 auto; padding-top: 40px;">
+        <div class="animate" style="margin-bottom: 2rem;">
+            <h1>Central de Notificacoes</h1>
+            <p style="color: var(--text-muted);">Acompanhe mensagens, consultas e alertas importantes.</p>
+        </div>
+
+        <div id="notifications-list" style="display: grid; gap: 1rem;"></div>
+    </main>
+
+    <script>
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        function renderNotifications() {
+            const session = AncoraApp.currentSession();
+            if (!session) return;
+
+            document.getElementById('back-link').href = AncoraApp.normalize(session.type) === 'psicologo'
+                ? 'painel-psicologo.html'
+                : 'dashboard-aluno.html';
+
+            const list = document.getElementById('notifications-list');
+            const items = [];
+
+            AncoraApp.activeAppointments()
+                .filter(item => session.type === 'Admin' || item.studentName === session.name || item.psicologo === session.name)
+                .forEach(item => {
+                    items.push({
+                        title: 'Consulta agendada',
+                        body: `${item.data} às ${item.hora} com ${item.psicologo}. Protocolo ${item.protocolo}.`,
+                        status: 'status-online'
+                    });
+                });
+
+
+
+            const mood = AncoraApp.readJSON(AncoraApp.KEYS.mood, null);
+            if (mood && AncoraApp.normalize(session.type) !== 'psicologo') {
+                items.push({
+                    title: 'Humor registrado',
+                    body: `Último registro emocional: ${mood.emoji}.`,
+                    status: 'status-online'
+                });
+            }
+
+            if (!items.length) {
+                list.innerHTML = `
+                    <div class="card" style="text-align: center; padding: 3rem;">
+                        <h3>Nenhuma notificacao por enquanto</h3>
+                        <p style="color: var(--text-muted);">Quando houver mensagens ou consultas, elas aparecerão aqui.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = items.map(item => `
+                <div class="card" style="display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start;">
+                    <div>
+                        <h3 style="font-size: 1.05rem;">${escapeHTML(item.title)}</h3>
+                        <p style="margin: 0; color: var(--text-muted);">${escapeHTML(item.body)}</p>
+                    </div>
+                    <span class="status-badge ${item.status}">Novo</span>
+                </div>
+            `).join('');
+        }
+
+        window.onload = renderNotifications;
+    </script>
+</body>
+</html>

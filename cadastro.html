@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+    <script src="lgpd.js"></script>
+</head>
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px;">
+    <div class="bg-mesh"></div>
+
+    <div class="form-container animate" style="width: 100%; max-width: 680px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <a href="index.html" class="logo" style="text-decoration: none;">Âncora</a>
+            <h2 style="margin-top: 1rem;">Crie sua conta</h2>
+            <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;">
+                <button type="button" onclick="toggleType('aluno')" id="btn-aluno" class="btn btn-primary" style="padding: 0.5rem 1.5rem; font-size: 0.85rem;">Sou Aluno</button>
+                <button type="button" onclick="toggleType('psicologo')" id="btn-psico" class="btn btn-outline" style="padding: 0.5rem 1.5rem; font-size: 0.85rem; background: white;">Sou Psicólogo</button>
+            </div>
+        </div>
+
+        <form id="form-aluno">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                <div class="form-group">
+                    <label for="aluno-nome">Nome Completo</label>
+                    <input type="text" id="aluno-nome" placeholder="Ex: João Silva" required>
+                </div>
+                <div class="form-group">
+                    <label for="aluno-serie">Série/Turma</label>
+                    <input type="text" id="aluno-serie" placeholder="Ex: 9º Ano A" required>
+                </div>
+                <div class="form-group">
+                    <label for="aluno-idade">Idade</label>
+                    <input type="number" id="aluno-idade" min="6" max="25" placeholder="Ex: 15" required>
+                </div>
+                <div class="form-group">
+                    <label for="aluno-email">E-mail</label>
+                    <input type="email" id="aluno-email" placeholder="aluno@escola.com" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="aluno-escola">Escola</label>
+                <input type="text" id="aluno-escola" placeholder="Nome da escola" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="aluno-responsavel">Nome do Responsável</label>
+                    <input type="text" id="aluno-responsavel" placeholder="Nome completo do responsável legal" required>
+                </div>
+                <div class="form-group">
+                    <label for="aluno-parentesco">Parentesco</label>
+                    <input type="text" id="aluno-parentesco" placeholder="Mãe, pai..." required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="aluno-senha">Senha</label>
+                <input type="password" id="aluno-senha" minlength="8" placeholder="Mínimo 8 caracteres" required>
+            </div>
+            <div class="form-group" style="display: flex; gap: 10px; align-items: flex-start; margin: 1.5rem 0;">
+                <input type="checkbox" id="aluno-lgpd-consent" required style="margin-top: 4px; transform: scale(1.1);">
+                <label for="aluno-lgpd-consent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                    Li e concordo com a <a href="politica-privacidade.html" target="_blank" style="color: var(--primary); text-decoration: underline;">Política de Privacidade</a> e autorizo o tratamento dos dados necessários para acompanhamento psicológico escolar.
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1.2rem;">Cadastrar como Aluno</button>
+        </form>
+
+        <form id="form-psico" style="display: none;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                <div class="form-group">
+                    <label for="psico-nome">Nome Completo</label>
+                    <input type="text" id="psico-nome" placeholder="Ex: Dra. Ana Costa" required>
+                </div>
+                <div class="form-group">
+                    <label for="psico-crp">Registro CRP</label>
+                    <input type="text" id="psico-crp" placeholder="Ex: 06/123456" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="psico-especialidade">Especialidade</label>
+                <input type="text" id="psico-especialidade" placeholder="Ex: Terapia Cognitivo-Comportamental" required>
+            </div>
+            <div class="form-group">
+                <label for="psico-email">E-mail Profissional</label>
+                <input type="email" id="psico-email" placeholder="contato@psicologia.com" required>
+            </div>
+            <div class="form-group">
+                <label for="psico-bio">Mini Biografia</label>
+                <textarea id="psico-bio" style="height: 80px;" placeholder="Conte um pouco sobre sua experiência..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="psico-senha">Senha de Acesso</label>
+                <input type="password" id="psico-senha" minlength="8" placeholder="Crie uma senha segura" required>
+            </div>
+            <div class="form-group" style="display: flex; gap: 10px; align-items: flex-start; margin: 1.5rem 0;">
+                <input type="checkbox" id="psico-lgpd-consent" required style="margin-top: 4px; transform: scale(1.1);">
+                <label for="psico-lgpd-consent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                    Li e concordo com a <a href="politica-privacidade.html" target="_blank" style="color: var(--primary); text-decoration: underline;">Política de Privacidade</a> e autorizo o tratamento de dados profissionais para atuação na plataforma.
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1.2rem; background: var(--accent); box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);">Cadastrar Profissional</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 2rem; font-size: 0.9rem; color: var(--text-muted);">
+            Já tem uma conta? <a href="login.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">Faça login</a>
+        </p>
+    </div>
+
+    <script>
+        function toggleType(type) {
+            const formAluno = document.getElementById('form-aluno');
+            const formPsico = document.getElementById('form-psico');
+            const btnAluno = document.getElementById('btn-aluno');
+            const btnPsico = document.getElementById('btn-psico');
+
+            if (type === 'aluno') {
+                formAluno.style.display = 'block';
+                formPsico.style.display = 'none';
+                btnAluno.className = 'btn btn-primary';
+                btnPsico.className = 'btn btn-outline';
+                btnPsico.style.background = 'white';
+            } else {
+                formAluno.style.display = 'none';
+                formPsico.style.display = 'block';
+                btnAluno.className = 'btn btn-outline';
+                btnAluno.style.background = 'white';
+                btnPsico.className = 'btn btn-primary';
+                btnPsico.style.background = 'var(--accent)';
+            }
+        }
+
+        document.getElementById('form-aluno').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            try {
+                const rawPassword = document.getElementById('aluno-senha').value;
+                const user = await AncoraApp.saveUser({
+                    type: 'Aluno',
+                    name: document.getElementById('aluno-nome').value,
+                    grade: document.getElementById('aluno-serie').value,
+                    age: document.getElementById('aluno-idade').value,
+                    email: document.getElementById('aluno-email').value,
+                    school: document.getElementById('aluno-escola').value,
+                    guardian: document.getElementById('aluno-responsavel').value,
+                    relation: document.getElementById('aluno-parentesco').value,
+                    password: rawPassword
+                });
+                await AncoraApp.authenticate(user.email, rawPassword, 'Aluno');
+                window.location.href = 'dashboard-aluno.html';
+            } catch (error) {
+                alert(error.message);
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('form-psico').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            try {
+                const rawPassword = document.getElementById('psico-senha').value;
+                const user = await AncoraApp.saveUser({
+                    type: 'Psicólogo',
+                    name: document.getElementById('psico-nome').value,
+                    email: document.getElementById('psico-email').value,
+                    password: rawPassword,
+                    crp: document.getElementById('psico-crp').value,
+                    specialty: document.getElementById('psico-especialidade').value,
+                    bio: document.getElementById('psico-bio').value
+                });
+                await AncoraApp.authenticate(user.email, rawPassword, 'Psicólogo');
+                window.location.href = 'painel-psicologo.html';
+            } catch (error) {
+                alert(error.message);
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

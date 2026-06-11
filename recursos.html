@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recursos Emocionais — Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="lgpd.js"></script>
+</head>
+<body style="background: #fdfcfb;">
+    <nav class="navbar" style="position: sticky; border-bottom: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a href="dashboard-aluno.html" style="text-decoration: none; font-size: 1.2rem;">⬅️</a>
+            <div class="logo">Âncora</div>
+        </div>
+        <span style="font-weight: 600; color: var(--text-muted);">Recursos</span>
+    </nav>
+
+    <main class="section" style="max-width: 1200px; margin: 0 auto; padding-top: 40px;">
+        <div class="animate" style="margin-bottom: 3rem;">
+            <h1>Sua Biblioteca de Bem-estar 🌿</h1>
+            <p style="color: var(--text-muted);">Explore conteúdos para ajudar você a lidar com os desafios do dia a dia.</p>
+        </div>
+
+        <div class="grid">
+            <!-- Vídeos -->
+            <div class="card animate">
+                <div style="background: #e2e8f0; height: 150px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <span style="font-size: 3rem;">📺</span>
+                </div>
+                <h3>Lidando com a Prova</h3>
+                <p>Dicas em vídeo sobre como manter a calma durante as avaliações escolares.</p>
+                <a href="recurso-prova.html" class="btn btn-outline" style="width: 100%; margin-top: 1rem;">Assistir Agora</a>
+            </div>
+
+            <!-- Exercícios -->
+            <div class="card animate" style="animation-delay: 0.1s;">
+                <div style="background: #dcfce7; height: 150px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <span style="font-size: 3rem;">🧘</span>
+                </div>
+                <h3>Meditação Guiada</h3>
+                <p>Áudios de 5 minutos para relaxamento rápido entre as aulas.</p>
+                <a href="recurso-meditacao.html" class="btn btn-outline" style="width: 100%; margin-top: 1rem;">Ouvir Áudio</a>
+            </div>
+
+            <!-- Textos -->
+            <div class="card animate" style="animation-delay: 0.2s;">
+                <div style="background: #fef9c3; height: 150px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                    <span style="font-size: 3rem;">📖</span>
+                </div>
+                <h3>Dicas contra Ansiedade</h3>
+                <p>Um guia prático com 5 passos para identificar e controlar gatilhos.</p>
+                <a href="recurso-ansiedade.html" class="btn btn-outline" style="width: 100%; margin-top: 1rem;">Ler Artigo</a>
+            </div>
+        </div>
+
+        <!-- QUIZ DE AUTOAVALIAÇÃO EMOCIONAL -->
+        <div class="card animate" style="margin-top: 3rem; background: white; border: 1px solid var(--border); padding: 2.5rem; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.02);">
+            <div id="quiz-intro">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">📝</span>
+                <h2>Autoavaliação de Ansiedade e Estresse</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Responda a 3 perguntas rápidas para receber recomendações personalizadas de bem-estar de nossa equipe.</p>
+                <button onclick="startQuiz()" class="btn btn-primary">Iniciar Teste Rápido</button>
+            </div>
+            
+            <div id="quiz-question-container" style="display: none;">
+                <span id="quiz-progress" style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Pergunta 1 de 3</span>
+                <h3 id="quiz-question" style="margin: 1rem 0 2rem 0; font-size: 1.3rem;">Como você avalia o seu nível de preocupação ou ansiedade hoje?</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;" id="quiz-options">
+                    <!-- Opções geradas por JS -->
+                </div>
+            </div>
+
+            <div id="quiz-result" style="display: none; text-align: center; padding: 1.5rem 0;">
+                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;" id="quiz-result-emoji">🌿</span>
+                <h2 id="quiz-result-title" style="color: var(--primary);">Nível de Estresse: Leve</h2>
+                <p id="quiz-result-desc" style="color: var(--text-muted); max-width: 600px; margin: 1rem auto 2rem auto;">Seu nível de ansiedade parece estar sob controle. Continue praticando meditação ou leia nossas dicas para manter o equilíbrio emocional.</p>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <a href="recurso-meditacao.html" id="quiz-recommend-btn" class="btn btn-primary">Ver Recurso Recomendado</a>
+                    <button onclick="restartQuiz()" class="btn btn-outline">Refazer Teste</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const quizQuestions = [
+                {
+                    q: "Com que frequência você tem se sentido preocupado(a), ansioso(a) ou muito tenso(a)?",
+                    options: [
+                        { text: "Quase nunca", score: 0 },
+                        { text: "Alguns dias na semana", score: 1 },
+                        { text: "Metade dos dias ou mais", score: 2 },
+                        { text: "Quase todos os dias", score: 3 }
+                    ]
+                },
+                {
+                    q: "Com que frequência você sente dificuldade para relaxar, acalmar a mente ou dormir?",
+                    options: [
+                        { text: "Quase nunca", score: 0 },
+                        { text: "Alguns dias na semana", score: 1 },
+                        { text: "Metade dos dias ou mais", score: 2 },
+                        { text: "Quase todos os dias", score: 3 }
+                    ]
+                },
+                {
+                    q: "Com que frequência preocupações com provas, futuro ou relações atrapalham sua concentração?",
+                    options: [
+                        { text: "Quase nunca", score: 0 },
+                        { text: "Alguns dias na semana", score: 1 },
+                        { text: "Metade dos dias ou mais", score: 2 },
+                        { text: "Quase todos os dias", score: 3 }
+                    ]
+                }
+            ];
+
+            let currentQuizIndex = 0;
+            let totalScore = 0;
+
+            function startQuiz() {
+                document.getElementById('quiz-intro').style.display = 'none';
+                document.getElementById('quiz-question-container').style.display = 'block';
+                document.getElementById('quiz-result').style.display = 'none';
+                currentQuizIndex = 0;
+                totalScore = 0;
+                showQuestion();
+            }
+
+            function showQuestion() {
+                const qData = quizQuestions[currentQuizIndex];
+                document.getElementById('quiz-progress').innerText = `Pergunta ${currentQuizIndex + 1} de ${quizQuestions.length}`;
+                document.getElementById('quiz-question').innerText = qData.q;
+                
+                const optionsDiv = document.getElementById('quiz-options');
+                optionsDiv.innerHTML = '';
+                qData.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-outline';
+                    btn.style.width = '100%';
+                    btn.style.justifyContent = 'flex-start';
+                    btn.style.padding = '1.2rem';
+                    btn.style.background = '#f8fafc';
+                    btn.style.textAlign = 'left';
+                    btn.innerText = opt.text;
+                    btn.onclick = () => {
+                        totalScore += opt.score;
+                        nextQuestion();
+                    };
+                    optionsDiv.appendChild(btn);
+                });
+            }
+
+            function nextQuestion() {
+                currentQuizIndex++;
+                if (currentQuizIndex < quizQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }
+
+            function showResult() {
+                document.getElementById('quiz-question-container').style.display = 'none';
+                document.getElementById('quiz-result').style.display = 'block';
+                
+                const emojiEl = document.getElementById('quiz-result-emoji');
+                const titleEl = document.getElementById('quiz-result-title');
+                const descEl = document.getElementById('quiz-result-desc');
+                const btnEl = document.getElementById('quiz-recommend-btn');
+
+                if (totalScore <= 2) {
+                    emojiEl.innerText = '🌿';
+                    titleEl.innerText = 'Nível de Estresse: Leve / Equilibrado';
+                    titleEl.style.color = '#16a34a';
+                    descEl.innerText = 'Excelente! Seus níveis de estresse e ansiedade parecem sob controle hoje. Caso queira manter a mente equilibrada, recomendamos nossa Meditação Guiada rápida de 5 minutos.';
+                    btnEl.href = 'recurso-meditacao.html';
+                    btnEl.innerText = 'Ouvir Meditação';
+                } else if (totalScore <= 5) {
+                    emojiEl.innerText = '📖';
+                    titleEl.innerText = 'Nível de Estresse: Moderado';
+                    titleEl.style.color = '#d97706';
+                    descEl.innerText = 'Você está apresentando alguns sinais de estresse ou cansaço mental. Nosso artigo prático com 5 passos contra ansiedade pode ajudar você a identificar os gatilhos e manter a calma.';
+                    btnEl.href = 'recurso-ansiedade.html';
+                    btnEl.innerText = 'Ler Dicas contra Ansiedade';
+                } else {
+                    emojiEl.innerText = '🆘';
+                    titleEl.innerText = 'Nível de Estresse: Elevado';
+                    titleEl.style.color = '#ef4444';
+                    descEl.innerText = 'Atenção: seus níveis de tensão e ansiedade estão elevados hoje. Lembre-se de respirar fundo e que você não precisa carregar isso sozinho(a). Recomendamos agendar uma conversa com a Dra. Amanda ou buscar nosso suporte urgente.';
+                    btnEl.href = 'agendamento.html';
+                    btnEl.innerText = 'Agendar Conversa Segura';
+                }
+            }
+
+            function restartQuiz() {
+                startQuiz();
+            }
+        </script>
+
+        <div class="card animate" style="margin-top: 3rem; background: var(--primary); color: white; display: flex; align-items: center; justify-content: space-between; padding: 2rem;">
+            <div>
+                <h2>Precisa de ajuda agora?</h2>
+                <p style="opacity: 0.9;">Nossa equipe está disponível para conversar.</p>
+            </div>
+            <a href="emergencia.html" class="btn" style="background: white; color: var(--primary);">Ajuda Urgente</a>
+        </div>
+    </main>
+    <a href="index.html" class="floating-home" title="Voltar ao Início">🏠</a>
+</body>
+</html>

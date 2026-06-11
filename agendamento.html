@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento — Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+    <script src="lgpd.js"></script>
+    <script>
+        const currentSession = AncoraApp.requireAuth(['Aluno', 'Admin']);
+    </script>
+    <style>
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 1.5rem;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .calendar-day:hover { background: var(--primary-light); border-color: var(--primary); }
+        .calendar-day.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .calendar-day.disabled { opacity: 0.3; cursor: not-allowed; background: #f1f5f9; }
+
+        .time-slot {
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+        .time-slot:hover { border-color: var(--primary); color: var(--primary); }
+        .time-slot.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .time-slot.occupied { background: #fee2e2; color: #ef4444; border-color: #fecaca; cursor: not-allowed; }
+    </style>
+</head>
+<body style="background: #f8fafc;">
+    <nav class="navbar" style="position: sticky; border-bottom: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a href="dashboard-aluno.html" style="text-decoration: none; font-size: 1.2rem;">⬅️</a>
+            <div class="logo">Âncora</div>
+        </div>
+        <span style="font-weight: 600; color: var(--text-muted);">Agendamento</span>
+    </nav>
+
+    <main class="section" style="max-width: 1000px; margin: 0 auto; padding-top: 40px;">
+        <div class="animate" style="margin-bottom: 3rem; text-align: center;">
+            <h1>Marcar Nova Consulta</h1>
+            <p style="color: var(--text-muted);">Escolha o melhor momento para sua conversa.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem;">
+            <!-- ESQUERDA: CALENDÁRIO E PSICÓLOGO -->
+            <div class="animate">
+                <!-- Escolha de Psicólogo -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem;">1. Escolha o Profissional</h3>
+                    <div id="psicos-container" style="display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 10px;">
+                        <p style="font-size: 0.85rem; color: var(--text-muted); padding: 1rem;">Carregando profissionais disponíveis...</p>
+                    </div>
+                </div>
+
+                <!-- Calendário -->
+                <div class="card">
+                    <h3 style="margin-bottom: 0.5rem;">2. Selecione a Data</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <span id="month-label" style="font-weight: 700;">Maio 2026</span>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="changeMonth(-1)" class="btn btn-outline" style="padding: 0.4rem 0.8rem; cursor: pointer;">◀</button>
+                            <button onclick="changeMonth(1)" class="btn btn-outline" style="padding: 0.4rem 0.8rem; cursor: pointer;">▶</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Gerado dinamicamente via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- DIREITA: HORÁRIOS E CONFIRMAÇÃO -->
+            <div class="animate" style="animation-delay: 0.2s;">
+                <div class="card" style="height: 100%;">
+                    <h3 style="margin-bottom: 1.5rem;">3. Escolha o Horário</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" id="time-grid">
+                        <div class="time-slot occupied">08:00</div>
+                        <div class="time-slot">09:30</div>
+                        <div class="time-slot active">14:30</div>
+                        <div class="time-slot">15:00</div>
+                        <div class="time-slot">16:30</div>
+                        <div class="time-slot occupied">17:00</div>
+                    </div>
+
+                    <h3 style="margin-top: 2rem; margin-bottom: 1.5rem;">4. Detalhes Adicionais</h3>
+                    <div class="form-group">
+                        <label>Modalidade</label>
+                        <select id="modalidade" style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); background: #f1f5f9;">
+                            <option value="Presencial">Presencial (Na Escola)</option>
+                            <option value="Online">Online (Videochamada)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Deseja comentar algo?</label>
+                        <textarea id="comentario" style="height: 80px;" placeholder="Ex: Gostaria de falar sobre ansiedade nas provas..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="display: flex; gap: 10px; align-items: flex-start; margin-top: 2rem; background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border);">
+                        <input type="checkbox" id="lgpd-consent" required style="margin-top: 5px; transform: scale(1.2);">
+                        <label for="lgpd-consent" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                            Declaro que li e concordo com a <a href="politica-privacidade.html" target="_blank" style="color: var(--primary); text-decoration: underline;">Política de Privacidade</a> e os <a href="termos-uso.html" target="_blank" style="color: var(--primary); text-decoration: underline;">Termos de Uso</a>. 
+                            <strong>Consinto expressamente</strong> com o tratamento dos meus dados pessoais sensíveis (relacionados à saúde e psicologia) pela Âncora para a finalidade de realização de agendamentos e acompanhamento profissional, conforme as exigências da LGPD.
+                        </label>
+                    </div>
+
+                    <button onclick="confirmarAgendamento()" class="btn btn-primary" style="width: 100%; padding: 1.2rem; margin-top: 1rem;">Confirmar Agendamento</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedPsico = '';
+        let selectedDay = '12';
+        let selectedTime = '14:30';
+
+        const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        let currentMonth = 4; // Maio (0-indexed)
+        let currentYear = 2026;
+
+        // Carregar e renderizar os psicólogos dinamicamente
+        async function loadPsychologists() {
+            try {
+                const psicos = await AncoraApp.getPsychologists();
+                const container = document.getElementById('psicos-container');
+                if (!container) return;
+
+                if (psicos.length === 0) {
+                    container.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted); padding: 1rem;">Nenhum psicólogo ativo disponível no momento.</p>';
+                    return;
+                }
+
+                container.innerHTML = psicos.map((p, idx) => {
+                    const normalizedName = AncoraApp.normalize(p.name);
+                    let imgName = 'amanda.png';
+                    if (normalizedName.includes('amanda')) imgName = 'amanda.png';
+                    else if (normalizedName.includes('lucas')) imgName = 'lucas.png';
+                    else if (normalizedName.includes('fernanda')) imgName = 'fernanda.png';
+                    
+                    const hasDefaultImage = normalizedName.includes('amanda') || normalizedName.includes('lucas') || normalizedName.includes('fernanda');
+                    const imageHtml = hasDefaultImage
+                        ? `<img src="${imgName}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-bottom: 10px;">`
+                        : `<div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 10px; font-size: 1.2rem;">${p.name.split(' ').map(n => n[0]).filter(c => c === c.toUpperCase()).slice(0,2).join('')}</div>`;
+
+                    const isActive = idx === 0;
+                    if (isActive) {
+                        selectedPsico = p.name;
+                    }
+
+                    return `
+                        <div class="card psico-card" data-name="${p.name}" style="min-width: 180px; text-align: center; padding: 1rem; cursor: pointer; border-color: ${isActive ? 'var(--primary)' : 'var(--border)'};">
+                            ${imageHtml}
+                            <h4 style="font-size: 0.9rem; margin-bottom: 0.2rem;">${AncoraApp.escapeHTML(p.name)}</h4>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); display: block;">${AncoraApp.escapeHTML(p.specialty)}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                document.querySelectorAll('.psico-card').forEach(card => {
+                    card.onclick = function() {
+                        document.querySelectorAll('.psico-card').forEach(c => c.style.borderColor = 'var(--border)');
+                        this.style.borderColor = 'var(--primary)';
+                        selectedPsico = this.getAttribute('data-name');
+                    };
+                });
+
+            } catch (error) {
+                console.error("Erro ao carregar psicólogos:", error);
+                const container = document.getElementById('psicos-container');
+                if (container) {
+                    container.innerHTML = '<p style="font-size: 0.85rem; color: #ef4444; padding: 1rem;">Erro ao carregar os psicólogos.</p>';
+                }
+            }
+        }
+
+        // Lógica Dinâmica do Calendário
+        function renderCalendar() {
+            const monthLabel = document.getElementById('month-label');
+            if (monthLabel) {
+                monthLabel.innerText = `${monthNames[currentMonth]} ${currentYear}`;
+            }
+            
+            const grid = document.getElementById('calendar-grid');
+            if (!grid) return;
+            
+            grid.innerHTML = `
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">DOM</div>
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">SEG</div>
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">TER</div>
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">QUA</div>
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">QUI</div>
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">SEX</div>
+                <div style="text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">SÁB</div>
+            `;
+            
+            // Obter dia da semana do primeiro dia do mês e total de dias do mês
+            const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+            const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // Dias desabilitados do mês anterior
+            const prevMonthTotalDays = new Date(currentYear, currentMonth, 0).getDate();
+            for (let i = firstDayIndex - 1; i >= 0; i--) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'calendar-day disabled';
+                dayDiv.innerText = prevMonthTotalDays - i;
+                grid.appendChild(dayDiv);
+            }
+            
+            // Dias do mês atual
+            for (let day = 1; day <= totalDays; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'calendar-day';
+                if (day === parseInt(selectedDay)) {
+                    dayDiv.classList.add('active');
+                }
+                dayDiv.innerText = day;
+                
+                dayDiv.onclick = function() {
+                    document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedDay = this.innerText;
+                };
+                grid.appendChild(dayDiv);
+            }
+        }
+
+        function changeMonth(direction) {
+            currentMonth += direction;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        }
+
+        // Lógica de Horários
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            if(!slot.classList.contains('occupied')) {
+                slot.onclick = function() {
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedTime = this.innerText;
+                };
+            }
+        });
+
+        async function confirmarAgendamento() {
+            const consent = document.getElementById('lgpd-consent');
+            if (!consent.checked) {
+                alert("Por favor, aceite os termos de uso e política de privacidade para continuar.");
+                return;
+            }
+
+            const session = AncoraApp.currentSession();
+            const userName = session ? session.name : '';
+            
+            const submitBtn = document.querySelector('button[onclick="confirmarAgendamento()"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const users = await AncoraApp.getUsers();
+                const studentData = users.find(u => AncoraApp.normalize(u.name) === AncoraApp.normalize(userName)) || {};
+                
+                const dataFormatada = `${selectedDay} de ${monthNames[currentMonth]} de ${currentYear}`;
+
+                const agendamento = {
+                    studentName: userName,
+                    school: studentData.school || 'Não informada',
+                    age: studentData.age || 0,
+                    grade: studentData.grade || '---',
+                    guardian: studentData.guardian || '---',
+                    relation: studentData.relation || '---',
+                    data: dataFormatada,
+                    hora: selectedTime,
+                    modalidade: document.getElementById('modalidade').value,
+                    psicologo: selectedPsico,
+                    comentario: document.getElementById('comentario').value
+                };
+                
+                await AncoraApp.saveAppointment(agendamento);
+                window.location.href = 'confirmacao.html';
+            } catch (e) {
+                alert('Erro ao realizar o agendamento: ' + e.message);
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        window.onload = async () => {
+            renderCalendar();
+            await loadPsychologists();
+        };
+    </script>
+</body>
+</html>

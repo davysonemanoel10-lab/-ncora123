@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Âncora — Apoio Psicológico Escolar</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="lgpd.js"></script>
+</head>
+<body>
+
+    <!-- Background Decoration -->
+    <div class="bg-mesh"></div>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="logo">Âncora</div>
+        <nav class="menu">
+            <a href="#sobre" class="nav-link">Sobre</a>
+            <a href="#psicologos" class="nav-link">Psicólogos</a>
+            <a href="#como-funciona" class="nav-link">Como Funciona</a>
+        </nav>
+        <div style="display: flex; gap: 1rem;">
+            <a href="login.html" class="btn btn-primary" style="padding: 0.6rem 1.2rem;">Entrar no Portal</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content animate">
+            <span class="badge">Tranquilidade e Segurança Escolar</span>
+            <h1>Apoio psicológico escolar <br><span>de forma segura e acessível</span></h1>
+            <p>Conectamos alunos, pais e escola a profissionais especializados para garantir o bem-estar emocional no ambiente de aprendizado.</p>
+            <div class="hero-btns">
+                <a href="login.html" class="btn btn-primary">Agendar Consulta</a>
+                <a href="#sobre" class="btn btn-outline">Conhecer o Projeto</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="sobre" class="section">
+        <div class="section-header animate">
+            <h2 class="section-title">Sobre o Âncora</h2>
+            <p class="section-subtitle">Promovendo a saúde mental dos estudantes através da tecnologia e cuidado contínuo.</p>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+            <div class="card animate">
+                <h3>Escuta Acolhedora</h3>
+                <p>Ambiente seguro e totalmente confidencial para que você possa expressar seus sentimentos livremente com profissionais dedicados.</p>
+            </div>
+            <div class="card animate" style="animation-delay: 0.1s;">
+                <h3>Flexibilidade</h3>
+                <p>Agende suas sessões com facilidade e acesse o suporte no conforto e segurança do seu dispositivo de escolha.</p>
+            </div>
+            <div class="card animate" style="animation-delay: 0.2s;">
+                <h3>Prevenção</h3>
+                <p>Acesso a recursos educativos, dicas contra ansiedade e meditações guiadas para enfrentar os desafios escolares cotidianos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PSICÓLOGOS -->
+    <section id="psicologos" class="section" style="background: white;">
+        <div class="section-header animate">
+            <h2 class="section-title">Nossa Equipe</h2>
+            <p class="section-subtitle">Profissionais registrados e focados nas necessidades do desenvolvimento infanto-juvenil.</p>
+        </div>
+
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+            <div class="card animate" style="text-align: center;">
+                <img src="amanda.png" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 1.5rem;">
+                <h3>Dra. Amanda Rodrigues</h3>
+                <p>Especialista em Ansiedade Escolar e Mediação de Conflitos.</p>
+                <a href="login.html" class="btn btn-outline" style="width: 100%;">Ver Agenda</a>
+            </div>
+            <div class="card animate" style="text-align: center; animation-delay: 0.1s;">
+                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 1.5rem;">
+                <h3>Dra. Fernanda Costa</h3>
+                <p>Apoio na transição de carreira e vestibular.</p>
+                <a href="login.html" class="btn btn-outline" style="width: 100%;">Ver Agenda</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENDAMENTO -->
+    <section id="agendamento" class="section">
+        <div class="section-header animate">
+            <h2 class="section-title">Agende sua Conversa</h2>
+            <p class="section-subtitle">Dê o primeiro passo para o seu bem-estar emocional hoje.</p>
+        </div>
+
+        <div class="form-container animate">
+            <form id="contact-form">
+                <div class="form-group">
+                    <label>Seu Nome Completo</label>
+                    <input type="text" id="contact-name" required placeholder="Ex: Maria Oliveira">
+                </div>
+                <div class="form-group">
+                    <label>E-mail de Contato</label>
+                    <input type="email" id="contact-email" required placeholder="exemplo@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Assunto</label>
+                    <textarea id="contact-message" required placeholder="Como podemos te ajudar?"></textarea>
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px; align-items: flex-start; margin: 1.5rem 0; text-align: left;">
+                    <input type="checkbox" id="contact-lgpd-consent" required style="margin-top: 5px; transform: scale(1.1);">
+                    <label for="contact-lgpd-consent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                        Estou ciente e autorizo o tratamento dos meus dados informados para fins de contato, em plena conformidade com a <a href="politica-privacidade.html" target="_blank" style="color: var(--primary); text-decoration: underline;">Política de Privacidade</a> da plataforma.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1.2rem;">Solicitar Atendimento</button>
+            </form>
+        </div>
+    </section>
+
+    <footer style="padding: 4rem 8%; background: white; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted);">
+        <div class="logo" style="margin-bottom: 1rem;">Âncora</div>
+        <p>© 2026 Âncora — Cuidado que transforma vidas.</p>
+        <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 20px; font-size: 0.85rem;">
+            <a href="politica-privacidade.html" style="color: var(--text-muted); text-decoration: none;">Política de Privacidade</a>
+            <span>•</span>
+            <a href="termos-uso.html" style="color: var(--text-muted); text-decoration: none;">Termos de Uso</a>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('animate');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.animate').forEach((el) => observer.observe(el));
+
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!document.getElementById('contact-lgpd-consent').checked) {
+                alert("Você precisa concordar com o tratamento de dados (LGPD) para prosseguir.");
+                return;
+            }
+            alert("Solicitação recebida de forma segura! Em breve entraremos em contato.");
+            this.reset();
+        });
+    </script>
+</body>
+</html>

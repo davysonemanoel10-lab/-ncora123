@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Psicólogo — Âncora</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+    <script src="lgpd.js"></script>
+    <script>
+        const currentSession = AncoraApp.requireAuth(['Psicólogo', 'Admin']);
+    </script>
+</head>
+<body style="background: #f1f5f9;">
+    <!-- SIDEBAR / NAV -->
+    <nav class="navbar" style="position: sticky; border-bottom: 1px solid var(--border);">
+        <div class="logo">Âncora <span style="font-size: 0.8rem; background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px; margin-left: 5px;">PRO</span></div>
+        <div style="display: flex; gap: 1.5rem; align-items: center;">
+            <a href="#" style="text-decoration: none; font-size: 1.2rem;">🔔</a>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div id="psico-avatar" style="width: 40px; height: 40px; background: var(--accent); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;">P</div>
+                <span id="psico-name" style="font-weight: 600; color: var(--text-main);">Psicólogo</span>
+            </div>
+            <button onclick="AncoraApp.logout()" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Sair</button>
+        </div>
+    </nav>
+
+    <main class="section" style="padding-top: 40px; max-width: 1200px; margin: 0 auto;">
+        <div class="animate" style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1>Painel Clínico 🩺</h1>
+                <p id="psico-welcome" style="color: var(--text-muted);">Veja sua agenda de atendimentos.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" style="background: white;">Relatórios</button>
+                <button class="btn btn-primary" style="background: var(--accent);">Gerenciar Horários</button>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- AGENDA DO DIA -->
+            <div class="animate">
+                <div class="card" style="padding: 0;">
+                    <div style="padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;">
+                        <h3 style="font-size: 1.1rem;">Agenda de Hoje (12 Mai)</h3>
+                        <span style="color: var(--primary); font-weight: 600;">3 Atendimentos</span>
+                    </div>
+                    
+                    <!-- Lista de Alunos -->
+                    <div id="appointment-list" style="padding: 1rem;">
+                        <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📅</span>
+                            <p>Você não tem atendimentos agendados para hoje.</p>
+                            <span style="font-size: 0.8rem;">Novas solicitações aparecerão aqui.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OBSERVAÇÕES PRIVADAS -->
+                <div class="card animate" style="margin-top: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">📝 Observações Privadas</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Selecione um paciente para registrar observações.</p>
+                    <textarea id="clinical-textarea" disabled style="width: 100%; height: 120px; background: #f9fafb; border-color: var(--border);" placeholder="Anotações ficarão disponíveis após o início do atendimento..."></textarea>
+                    <button id="clinical-save-btn" disabled onclick="saveActiveClinicalNotes()" class="btn btn-primary" style="background: #dd6b20; border: none; margin-top: 1rem; font-size: 0.85rem;">Salvar Criptografado</button>
+                </div>
+            </div>
+
+            <!-- ESTATÍSTICAS E NOTIFICAÇÕES -->
+            <div class="animate" style="animation-delay: 0.2s;">
+                <div class="card" style="margin-bottom: 1.5rem; background: var(--accent); color: white;">
+                    <h4 style="opacity: 0.9; font-size: 0.8rem; text-transform: uppercase;">Solicitações Pendentes</h4>
+                    <div style="font-size: 2.5rem; font-weight: 800; margin: 0.5rem 0;">05</div>
+                    <p style="font-size: 0.85rem;">Novos alunos aguardando aprovação de horário.</p>
+                    <a href="#" style="color: white; font-weight: 700; font-size: 0.85rem; display: block; margin-top: 1rem;">Ver Pedidos →</a>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem;">Notificações</h3>
+                    <div style="font-size: 0.85rem; border-bottom: 1px solid var(--border); padding-bottom: 0.8rem; margin-bottom: 0.8rem;">
+                        <strong>Coordenação:</strong> Nova diretriz sobre atendimentos online disponível.
+                    </div>
+                    <div style="font-size: 0.85rem;">
+                        <strong>Sistema:</strong> Backup semanal concluído com sucesso.
+                    </div>
+                  <script>
+        let activeAppointmentId = null;
+
+        async function loadAppointments() {
+            const session = AncoraApp.currentSession();
+            const rawAppointments = await AncoraApp.getAppointments();
+            
+            // Filtrar apenas consultas associadas a este psicólogo (ou todas se for Admin simulado)
+            const appointments = rawAppointments.filter(item => {
+                const isMyPsico = session && (normalizePsicoName(item.psicologo) === normalizePsicoName(session.name) || item.psicologo === 'Dra. Amanda Silva');
+                return session && session.type === 'Admin' ? true : isMyPsico;
+            });
+            
+            const list = document.getElementById('appointment-list');
+            
+            if (appointments.length === 0) {
+                list.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📅</span>
+                        <p>Você não tem atendimentos agendados.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+            const allUsers = await AncoraApp.getUsers();
+            
+            for (let data of appointments) {
+                const studentUser = allUsers.find(u => AncoraApp.normalize(u.name) === AncoraApp.normalize(data.studentName)) || {};
+                
+                // Buscar humor recente descriptografado
+                let latestMoodEmoji = '';
+                if (studentUser.id) {
+                    const rawMoods = JSON.parse(localStorage.getItem('neurolink_mood_history') || '[]');
+                    const studentMoods = rawMoods.filter(m => m.studentId === studentUser.id);
+                    if (studentMoods.length > 0) {
+                        latestMoodEmoji = AncoraApp.decryptData(studentMoods[studentMoods.length - 1].encryptedMood, 'mood_secret_' + studentUser.id);
+                    }
+                }
+
+                const moodDisplay = latestMoodEmoji ? `
+                    <div style="background: #f1f5f9; padding: 10px; border-radius: 12px; margin-top: 1rem; border: 1px solid var(--border); text-align: left;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Humor Recente do Aluno:</span>
+                        <span style="font-size: 1.3rem; margin-left: 10px;" title="Humor registrado pelo aluno">${latestMoodEmoji}</span>
+                    </div>
+                ` : '';
+
+                // Descriptografar o comentário do aluno
+                const decComment = AncoraApp.decryptComment(data.comentarioCrip, data.studentName);
+
+                const card = document.createElement('div');
+                card.style.background = 'white';
+                card.style.border = '1px solid var(--border)';
+                card.style.borderRadius = '20px';
+                card.style.padding = '1.5rem';
+                card.style.marginBottom = '1.5rem';
+                card.className = 'animate';
+                
+                let badgeColor = '#3b82f6';
+                let badgeBg = '#dbeafe';
+                if (data.status === 'Confirmada') { badgeColor = '#16a34a'; badgeBg = '#dcfce7'; }
+                else if (data.status === 'Realizada') { badgeColor = '#7c3aed'; badgeBg = '#f3e8ff'; }
+                else if (data.status === 'Cancelada') { badgeColor = '#dc2626'; badgeBg = '#fee2e2'; }
+                else if (data.status === 'Reagendada') { badgeColor = '#d97706'; badgeBg = '#fef3c7'; }
+
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; text-align: left;">
+                        <div style="display: flex; gap: 15px;">
+                            <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem;">
+                                ${AncoraApp.escapeHTML(data.studentName.charAt(0))}
+                            </div>
+                            <div>
+                                <h3 style="margin:0; font-size:1.1rem;">${AncoraApp.escapeHTML(data.studentName)}</h3>
+                                <p style="font-size:0.85rem; color:var(--text-muted);">${AncoraApp.escapeHTML(data.school)} • ${AncoraApp.escapeHTML(data.grade)}</p>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 800; color: var(--primary); font-size: 1.2rem;">${AncoraApp.escapeHTML(data.hora)}</div>
+                            <span class="status-badge" style="background: ${badgeBg}; color: ${badgeColor}; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; display: inline-block; margin-top: 5px;">${AncoraApp.escapeHTML(data.data)} (${AncoraApp.escapeHTML(data.status)})</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: #f8fafc; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; font-size: 0.85rem; text-align: left;">
+                        <div>
+                            <span style="color:var(--text-muted); display:block;">Idade:</span>
+                            <strong>${parseInt(data.age) || '---'} anos</strong>
+                        </div>
+                        <div>
+                            <span style="color:var(--text-muted); display:block;">Modalidade:</span>
+                            <strong>${AncoraApp.escapeHTML(data.modalidade)}</strong>
+                        </div>
+                        <div style="grid-column: span 2;">
+                            <span style="color:var(--text-muted); display:block;">Responsável Legal:</span>
+                            <strong>${AncoraApp.escapeHTML(data.guardian)} (${AncoraApp.escapeHTML(data.relation)})</strong>
+                        </div>
+                        ${decComment ? `
+                        <div style="grid-column: span 2;">
+                            <span style="color:var(--text-muted); display:block;">Comentário do Aluno (Descriptografado):</span>
+                            <strong style="font-style: italic; color: var(--text-main);">"${AncoraApp.escapeHTML(decComment)}"</strong>
+                        </div>` : ''}
+                    </div>
+
+                    ${moodDisplay}
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.5rem;">
+                        <button class="btn btn-primary" style="flex: 1; min-width: 140px;" onclick="startSession('${data.id}', '${AncoraApp.escapeHTML(data.studentName)}')">Iniciar Atendimento</button>
+                        
+                        <div style="display: flex; gap: 5px; align-items: center;">
+                            <select onchange="changeAppointmentStatus('${data.id}', this.value)" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border); background: white; font-size: 0.8rem; font-weight: 600;">
+                                <option value="">Alterar Status...</option>
+                                <option value="Confirmada" ${data.status === 'Confirmada' ? 'selected' : ''}>Confirmar</option>
+                                <option value="Realizada" ${data.status === 'Realizada' ? 'selected' : ''}>Marcar Realizada</option>
+                                <option value="Reagendada" ${data.status === 'Reagendada' ? 'selected' : ''}>Reagendar</option>
+                                <option value="Cancelada" ${data.status === 'Cancelada' ? 'selected' : ''}>Cancelar</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            }
+        }
+
+        function normalizePsicoName(name) {
+            if (!name) return '';
+            return AncoraApp.normalize(name).replace(/^(dra\.|dr\.)\s*/, '');
+        }
+
+        async function startSession(appointmentId, studentName) {
+            activeAppointmentId = appointmentId;
+            
+            const area = document.getElementById('clinical-textarea');
+            const saveBtn = document.getElementById('clinical-save-btn');
+            
+            area.disabled = false;
+            area.style.background = 'white';
+            area.placeholder = `Carregando notas clínicas anteriores para ${studentName}...`;
+            saveBtn.disabled = false;
+            
+            try {
+                const existingNotes = await AncoraApp.getClinicalNotes(appointmentId);
+                if (existingNotes && !existingNotes.startsWith('[')) {
+                    area.value = existingNotes;
+                } else {
+                    area.value = '';
+                }
+                area.placeholder = `Digite suas observações clínicas para ${studentName} aqui...`;
+                alert(`Atendimento para ${studentName} iniciado! As notas antigas foram descriptografadas e carregadas.`);
+            } catch (error) {
+                area.placeholder = `Digite suas observações clínicas para ${studentName} aqui...`;
+                area.value = '';
+            }
+        }
+
+        async function saveActiveClinicalNotes() {
+            if (!activeAppointmentId) {
+                alert('Inicie o atendimento de um paciente primeiro.');
+                return;
+            }
+            const notesText = document.getElementById('clinical-textarea').value;
+            const saveBtn = document.getElementById('clinical-save-btn');
+            
+            saveBtn.disabled = true;
+            saveBtn.innerText = 'Salvando...';
+            
+            try {
+                await AncoraApp.saveClinicalNotes(activeAppointmentId, notesText);
+                alert('Observações clínicas criptografadas e salvas com sucesso no banco local!');
+            } catch (error) {
+                alert('Erro ao salvar observações: ' + error.message);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerText = 'Salvar Criptografado';
+            }
+        }
+
+        async function changeAppointmentStatus(appointmentId, newStatus) {
+            if (!newStatus) return;
+            try {
+                await AncoraApp.updateAppointment(appointmentId, { status: newStatus });
+                alert(`Status da consulta atualizado para "${newStatus}"!`);
+                await loadAppointments();
+            } catch (error) {
+                alert('Erro ao atualizar status: ' + error.message);
+            }
+        }
+
+        window.onload = () => {
+            const session = AncoraApp.currentSession();
+            if (session) {
+                document.getElementById('psico-name').innerText = session.name;
+                document.getElementById('psico-avatar').innerText = session.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+                document.getElementById('psico-welcome').innerText = `Bem-vindo(a), ${session.name}. Veja sua agenda de atendimentos.`;
+            }
+            loadAppointments();
+        };
+    </script>
+    <a href="index.html" class="floating-home" title="Voltar ao Início">🏠</a>
+</body>
+</html>
